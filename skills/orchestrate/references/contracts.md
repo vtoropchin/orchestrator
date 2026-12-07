@@ -112,7 +112,9 @@ write_paths: []
 side_effect_paths: []
 baseline: <исходные версии и чужие изменения>
 git_delivery: <обязательный блок Git-delivery ниже, включая not_applicable>
-verification_phase: null # verifier: content | final_git | not_applicable
+verification_phase: null # verifier: content | final_git | not_applicable | batch_review
+verification_mode: per_task # batch; выбор пользователя на весь запуск, см. worktree-integration/v1
+dev_scope: full # implement_only — dev-lead в batch: без ревью и полного прогона
 acceptance: [] # устойчивый criterion ID, способ проверки, ожидание
 expected_criterion_ids: [] # parent-approved полный набор, не из receipt
 criteria_version: <frozen версия определений acceptance, IDs и phase_criteria>
@@ -582,6 +584,27 @@ final_receipt_ref: null
 или `not_applicable`. В `phase_criteria` этой policy content-фазы нет:
 `content_required_ids: []`, `deferred_git_final_ids: []`, `final_required_ids` — все IDs.
 
+### Режим проверки batch
+
+`verification_mode` выбирает пользователь в начале запуска; по умолчанию `per_task` — всё
+ниже без изменений. При `batch`:
+
+- **Writer** (`dev_scope: implement_only`) выполняет фазы `dev` до реализации включительно,
+  пишет тесты test-first, но запускает только новые и изменённые тесты своей задачи. Полный
+  набор проверок, фаза «проверено», ревью на баги и архитектурное ревью не выполняются.
+  Summary: `deferred: [full_checks, bug_review, architecture_review]`, непроверенные criterion
+  IDs — в `unverified`. Красные свои тесты или несобираемая ветка — не `branch_ready`.
+- **Integrator** получает `checks: []` и после решения конфликтов сразу делает
+  `git commit --no-edit`; возвращает автору только смысловой конфликт.
+- **Пакетная проверка** на закреплённом tip: final verifier (ниже) и reviewer
+  (`role: verifier`, `verification_phase: batch_review`) работают параллельно. Reviewer —
+  не автор, не integrator, не соавтор; read-only, тестов не гоняет; ревью на баги и
+  архитектуру всего `start_oid..tip` по процедуре проектного `dev` с уровнем по размеру и
+  риску путей; находки — в `findings_ref`, число блокирующих — в receipt.
+- **Раунд исправлений** — новое назначение dev-lead с `dev_scope: full` в ветке
+  `orch/<run>/fix-<n>` от tip; integrator вливает её с быстрыми проверками brief; затем
+  новый final verifier на весь tip и reviewer только на diff исправлений.
+
 ### Writer в своём worktree
 
 - **Ready.** Read-only сверьте: `rev-parse --show-toplevel` = `worktree.path`,
@@ -698,7 +721,7 @@ ownership_released: <true|false>
 
 ```yaml
 verdict: pass # fail | blocked | stale
-phase: content # final_git | not_applicable
+phase: content # final_git | not_applicable | batch_review
 git_receipt: null # final_git: обязательный compact Git-receipt ниже; not_applicable: {applicability: not_applicable, reason: ...}
 verified_task_id: <задача результата>
 verified_assignment_id: <назначение автора>
@@ -715,6 +738,8 @@ result_refs: []
 evidence_refs: [] # full audit details, не raw logs
 fingerprints_rechecked: <true|false; сверены в конце>
 proposals_checked: <true|false|null; memo_proposals сверены с результатом, null — их нет>
+findings_blocking: null # batch_review: число блокирующих находок; иначе null
+findings_ref: null # batch_review: detail со списком находок (severity, файл, факты)
 processes_finished: <true|false>
 ownership_released: <true|false>
 ```
@@ -761,6 +786,8 @@ prefix fingerprint, phase/state/ref с control и критериями. Commands
 verifier. Phase map уже frozen и связана criteria_version, в receipt не дублируется и из verdict
 не выводится. Отсутствующая Git-receipt запрещает acceptance required Git-результата.
 Для content git_receipt=null; для not_applicable — {applicability: not_applicable, reason: ...}.
+Для batch_review git_receipt=null, `criteria: []` (критерии проверяет final verifier),
+`verdict: pass` только при `findings_blocking: 0`; сверка criterion IDs к нему не применяется.
 
 ## Независимый audit и acceptance
 

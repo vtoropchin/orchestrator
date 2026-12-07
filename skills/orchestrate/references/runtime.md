@@ -19,6 +19,7 @@ Agent или другого клиента с поддержкой Agent Skills.
 | MEMO | MCP memo у parent и, по возможности, у child | Схемы `memory_*`; наследует ли child MCP-серверы parent |
 | JUDGE | Необязательно: parent запускает `python3` (≥ 3.9) в shell и достаёт до хоста Jev | `jev.py config` и `jev.py check` ([jev](jev.md)); нет — `jev.mode: off`, это не блокер |
 | TITLE | Необязательно: задать или сменить заголовок сессии (своей и child) | Параметр запуска child и/или операция переименования; нет — пропуск без блокера, одна строка в стартовом статусе |
+| ASK | Необязательно: интерактивный вопрос пользователю с вариантами-кнопками (режим проверки, решения пакетом) | Инструмент вопросов клиента; нет — нумерованные варианты текстом и ожидание ответа, не блокер |
 | WORKTREE | Отдельный Git worktree у каждого writer | Изоляция клиента (worktree-режим субагента/сессии) либо child может работать в каталоге, который parent создал `git worktree add`; child видит свой git-dir и общий common-dir |
 
 SPAWN — механизм самого клиента-хоста, видимый и подчинённый его правам. Процессы, запущенные
@@ -62,8 +63,8 @@ runtime:
   client: <имя клиента, как его сообщает среда, либо unknown>
   transport: session # delegated
   project_name: <название проекта для заголовков сессий, см. TITLE>
-  capabilities: {spawn: true, channel: true, reconcile: true, wake: true, result: false, child_memo: true, title: true, worktree: client} # worktree: client | parent | none
-  mapping: {spawn: <фактический tool>, channel: <tool|null>, reconcile: <tool|null>, wake: <механизм|null>, result: <tool|null>, title: <параметр запуска и/или операция переименования|null>, worktree: <параметр изоляции клиента | git worktree add | null>, spawn_context: <параметр и значение без наследования истории | fresh_only>}
+  capabilities: {spawn: true, channel: true, reconcile: true, wake: true, result: false, child_memo: true, title: true, ask: true, worktree: client} # worktree: client | parent | none
+  mapping: {spawn: <фактический tool>, channel: <tool|null>, reconcile: <tool|null>, wake: <механизм|null>, result: <tool|null>, title: <параметр запуска и/или операция переименования|null>, ask: <инструмент вопросов|null>, worktree: <параметр изоляции клиента | git worktree add | null>, spawn_context: <параметр и значение без наследования истории | fresh_only>}
   limits: [] # например: нет вложенной делегации, нет вопросов человеку у child, предел параллельных субагентов, spawn_only_user_turn (запуск только в ходе пользователя)
   model_catalog: {client: <клиент>, source: <откуда>, models: [], selection: <chosen|single_candidate|inherit>, effort_values: [] , effort_selection: <chosen|inherit>} # см. model-selection.md, «Каталог моделей клиента»
   jev: {mode: off, provider: null, host: null, consent_ref: null} # off | shadow | apply; см. jev.md

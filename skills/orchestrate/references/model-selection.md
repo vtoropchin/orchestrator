@@ -72,6 +72,7 @@
 | Verifier | Результат с кодом | max(`coding`, профиль автора); высокий риск — `top` |
 | | Read-only или документ | не ниже профиля автора |
 | | `final_git` | не ниже профиля content-verifier этой поставки; в `worktree-integration/v1` — не ниже самого сильного автора запуска |
+| | `batch_review` (ревью пакетной проверки) | max(`coding`, самый сильный автор запуска); высокий риск или security-пути — `top` |
 
 Dev-lead на `top` сам решает по `dev`, делегировать ли код `implementer` на модели для кода;
 dev-lead на `coding` ведёт цикл сам. В `bounded_subagents` lead-а можно указать потолок
