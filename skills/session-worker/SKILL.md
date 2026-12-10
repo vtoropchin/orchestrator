@@ -133,7 +133,9 @@ worktree чистый, процессы остановлены, в summary `bran
 
 ### Integrator
 
-Не автор веток пакета; владеет worktree интеграционной ветки. Для каждой ветки по порядку:
+Не автор веток пакета; владеет worktree интеграционной ветки. Если вас запустили заранее,
+до сдачи веток, сдайте ready (worktree, HEAD = `integration_tip`) и ждите grant с
+`merge_batch`; до grant не сливайте. Для каждой ветки по порядку:
 сверить tip с `branch_tip_oid`, сохранить intent, `git merge --no-ff --no-commit <oid>`,
 решить только очевидный текстовый конфликт с записью решения, прогнать быстрые проверки
 (при `checks: []` в режиме `batch` — не прогонять),
@@ -199,7 +201,10 @@ merge-коммитов принятых веток до `start_oid`, diff `start
 записанных решений конфликтов, неизменность целевой ветки. Отдельной content-фазы нет.
 Если brief велит самому перевести свой чистый worktree на tip (клиент не дал исходную точку),
 до ready выполните только `git checkout --detach <tip>` и сообщите `git rev-parse HEAD`;
-worktree не чистый или HEAD ≠ tip — blocked. Других Git-мутаций у verifier нет.
+worktree не чистый или HEAD ≠ tip — blocked. Если tip придёт в grant (предзапуск до
+интеграции), в ready сообщите чистый worktree, после grant первым шагом сделайте тот же
+checkout и запишите HEAD в detail и receipt; несовпадение — blocked до начала проверки.
+Других Git-мутаций у verifier нет.
 
 ## Примеры
 

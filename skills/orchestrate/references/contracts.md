@@ -651,6 +651,8 @@ final_receipt_ref: null
 ### Integrator
 
 Отдельное назначение, не автор веток пакета. Владеет worktree `integration_ref`.
+При предзапуске (клиент запускает child только в ходе пользователя) integrator стартует до
+сдачи веток: в ready — свой worktree и HEAD = `integration_tip`, `merge_batch` приходит в grant.
 Для каждой ветки `merge_batch` по порядку:
 
 1. Сверьте tip ветки с `branch_tip_oid` и HEAD интеграции с `integration_tip`; drift — blocked.
@@ -680,7 +682,10 @@ Read-only verifier с `verification_phase: final_git` на закреплённ�
 обычно в отдельном detached worktree от parent (`git worktree add --detach <path> <tip>`),
 чтобы тесты не мешали другим. Не автор, не integrator, не соавтор. Если клиент не дал
 исходной точки и brief велит перейти на tip самому — до ready только `git checkout --detach
-<tip>` в своём чистом worktree и `git rev-parse HEAD` = tip в ready; иначе blocked. Проверьте:
+<tip>` в своём чистом worktree и `git rev-parse HEAD` = tip в ready; иначе blocked. При
+предзапуске (до интеграции) tip приходит в grant: ready — с чистым worktree, после grant
+первым шагом `git checkout --detach <tip>`, HEAD — в detail и receipt; HEAD ≠ tip или
+грязный worktree — blocked до начала проверки. Проверьте:
 
 - `integration_ref` = закреплённому tip; `target_ref` этой работой не сдвинут;
 - first-parent цепь от tip до `start_oid` состоит только из merge-коммитов `merged`;
