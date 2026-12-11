@@ -1,8 +1,10 @@
 #!/bin/sh
 # Перечень изменённых файлов для ревью на регрессии, с классом каждого файла.
 #
-# Использование (из любого каталога внутри репозитория):
-#   sh changed-files.sh [--skip-glob <glob>]... <base> [<head>]
+# Использование:
+#   sh changed-files.sh [-C <repo>] [--skip-glob <glob>]... <base> [<head>]
+#
+#   -C <repo>  каталог проверяемого репозитория; без него — текущий каталог
 #
 #   <base>  ветка или коммит, против которого вливается изменение (main, origin/main, sha)
 #   <head>  проверяемый коммит; не указан — рабочее дерево: коммиты HEAD сверх base,
@@ -16,13 +18,19 @@
 set -eu
 
 usage() {
-  echo "usage: $0 [--skip-glob <glob>]... <base> [<head>]" >&2
+  echo "usage: $0 [-C <repo>] [--skip-glob <glob>]... <base> [<head>]" >&2
   exit 2
 }
 
 skip_globs=""
+repo=""
 while [ "$#" -gt 0 ]; do
   case $1 in
+    -C)
+      [ "$#" -ge 2 ] || usage
+      repo=$2
+      shift 2
+      ;;
     --skip-glob)
       [ "$#" -ge 2 ] || usage
       skip_globs="$skip_globs
@@ -38,6 +46,16 @@ done
 
 base=$1
 head=${2:-}
+if [ -n "$repo" ]; then
+  cd "$repo" 2>/dev/null || {
+    echo "repo not found: $repo" >&2
+    exit 1
+  }
+fi
+git rev-parse --is-inside-work-tree >/dev/null 2>&1 || {
+  echo "not a git repository: $(pwd) (pass -C <repo>)" >&2
+  exit 1
+}
 git rev-parse --verify --quiet "$base^{commit}" >/dev/null || {
   echo "base not found: $base" >&2
   exit 1

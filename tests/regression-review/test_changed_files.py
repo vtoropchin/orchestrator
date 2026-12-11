@@ -140,6 +140,27 @@ class ClassesTest(unittest.TestCase):
         self.assertEqual(run(self.repo, "--skip-glob").returncode, 2)
         self.assertEqual(run(self.repo, "no-such-branch").returncode, 1)
         self.assertEqual(run(self.repo, "main", "no-such-head").returncode, 1)
+        self.assertEqual(run(self.repo, "-C").returncode, 2)
+
+    def outside_dir(self):
+        other = tempfile.TemporaryDirectory()
+        self.addCleanup(other.cleanup)
+        return other.name
+
+    def test_repo_option_works_from_outside_the_repository(self):
+        # Агент обычно запускает скрипт из каталога скила, а не из репозитория.
+        outside = self.outside_dir()
+        from_inside = run(self.repo, "main", "feature")
+        from_outside = run(outside, "-C", self.repo, "main", "feature")
+        self.assertEqual(from_outside.returncode, 0, from_outside.stderr)
+        self.assertEqual(from_outside.stdout, from_inside.stdout)
+
+    def test_outside_repository_without_repo_option_explains_fix(self):
+        outside = self.outside_dir()
+        result = run(outside, "main", "feature")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("-C", result.stderr)
+        self.assertEqual(run(outside, "-C", os.path.join(outside, "missing"), "main").returncode, 1)
 
 
 if __name__ == "__main__":

@@ -205,6 +205,28 @@ class PlantedBugsAreRealTest(unittest.TestCase):
             self.assertEqual(new.stdout, old.stdout)
 
 
+class ReproduceScriptsTest(unittest.TestCase):
+    """Сценарии от независимых авторов доказывают регрессии своим reproduce-скриптом."""
+
+    RUNNERS = {"py": [sys.executable, "-I"], "mjs": ["node"], "js": ["node"], "php": ["php"]}
+
+    def test_reproduce_scripts_pass(self):
+        import shutil
+        for name in fixture_names():
+            fixture = os.path.join(FIXTURES, name)
+            for script in sorted(f for f in os.listdir(fixture) if f.startswith("reproduce.")):
+                runner = self.RUNNERS[script.rsplit(".", 1)[1]]
+                with self.subTest(name=name, script=script):
+                    if shutil.which(runner[0]) is None:
+                        self.skipTest(f"{runner[0]} not installed")
+                    with Built(name) as built:
+                        result = subprocess.run(
+                            runner + [os.path.join(fixture, script), built.repo],
+                            capture_output=True, text=True, timeout=120,
+                        )
+                        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+
 if __name__ == "__main__":
     random.seed(0)
     unittest.main()

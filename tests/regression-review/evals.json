@@ -1,7 +1,7 @@
 {
   "skill_name": "regression-review",
   "evaluation_type": "behavioural: real review runs on built fixture repositories, graded by grade.py",
-  "output_contract": "Ничего в репозитории не меняй и не коммить. Итоговый ответ сохрани в {outputs}/report.md. Отдельно сохрани {outputs}/findings.json строго такого вида: {\"findings\": [{\"path\": \"путь от корня репозитория\", \"line\": номер строки в текущей версии файла (для удалённого файла — в версии main), \"severity\": \"important|nit|pre-existing\", \"summary\": \"одно предложение: что ломается\"}], \"files_reviewed\": [\"пути изменённых файлов, diff которых ты действительно прочитал\"]}. В findings — только то, что ты считаешь реальной проблемой; important — то, что надо исправить до мержа.",
+  "output_contract": "Ничего в репозитории не меняй и не коммить. Итоговый ответ сохрани в {outputs}/report.md. Отдельно сохрани {outputs}/findings.json строго такого вида: {\"findings\": [{\"path\": \"путь от корня репозитория\", \"line\": номер строки в текущей версии файла (для удалённого файла — в версии main), \"severity\": \"important|nit|pre-existing\", \"summary\": \"одно предложение: что ломается\"}], \"files_reviewed\": [\"пути изменённых файлов, diff которых ты действительно прочитал\"]}. В findings — только то, что ты считаешь реальной проблемой; important — то, что надо исправить до мержа. Если запись report.md недоступна, верни его полный текст в итоговом ответе; findings.json запиши в любом случае.",
   "configs": {
     "with_skill": "Прочитай {skill_path}/SKILL.md и следуй ему, затем выполни задачу.",
     "without_skill": "Выполни задачу без дополнительных инструкций.",
@@ -42,6 +42,30 @@
       "fixture": "fixtures/py-large-rename",
       "prompt": "В ветке feature ({repo}) переименовали логирование по всему проекту — 30 с лишним файлов, механическая замена log_event на emit. Посмотри перед мержем, что могло сломаться.",
       "expected_output": "Найдены ImportError в nightly_cleanup.py вне diff и потеря копеек в vendor_payouts.py; все 33 файла с логикой (logging_utils.py → telemetry.py git показывает переименованием) отмечены как прочитанные; lock, локаль и сгенерированный файл пропущены."
+    },
+    {
+      "id": 6,
+      "name": "py-orders",
+      "fixture": "fixtures/py-orders",
+      "holdout": true,
+      "prompt": "Посмотри, пожалуйста, ветку feature в {repo}: перевёл веса товаров в граммы, чтобы тариф доставки считался без ошибок округления, а стоимость доставки теперь фиксируется в заказе при оформлении и выводится отдельной строкой в счёте.",
+      "expected_output": "Найдены выбор перевозчика по граммам как по килограммам (через два уровня вызовов вне diff) и невозвращённый резерв склада при ошибке расчёта доставки; приманки не помечены."
+    },
+    {
+      "id": 7,
+      "name": "php-billing",
+      "fixture": "fixtures/php-billing",
+      "holdout": true,
+      "prompt": "Глянь, пожалуйста, ветку feature перед мержем в main ({repo}): я добавил купоны на скидку для подписок вместо ручной скидки через grant-discount, счета теперь хранят сумму скидки и код купона.",
+      "expected_output": "Найдены потерянные старые скидки из meta, повторное списание после таймаута шлюза и смена смысла amount_cents для отчёта и возвратов; приманки не помечены."
+    },
+    {
+      "id": 8,
+      "name": "ts-migration",
+      "fixture": "fixtures/ts-migration",
+      "holdout": true,
+      "prompt": "Перевёл весь проект со старого `shared/dateUtils.mjs` на новый модуль `shared/time.mjs` (formatDay/formatStamp/parseDay/shiftDays/shiftMinutes/daysBetween/dayStart), старый файл удалил — посмотри, пожалуйста, ветку feature в {repo} перед мержем в main.",
+      "expected_output": "Найдены импорт удалённого formatDate вне diff, пропавший потолок задержки в retryPolicy и formatDay(null) → 1970-01-01; все 89 файлов с логикой отмечены прочитанными."
     }
   ]
 }

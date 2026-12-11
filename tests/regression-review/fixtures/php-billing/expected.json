@@ -1,0 +1,93 @@
+{
+  "fixture": "php-billing",
+  "target": "main",
+  "source": "feature",
+  "logic_files": [
+    "bin/apply-coupon.php",
+    "bin/grant-discount.php",
+    "bootstrap.php",
+    "migrations/005_coupons.sql",
+    "src/BillingService.php",
+    "src/CouponRepository.php",
+    "src/InvoiceRepository.php",
+    "src/SubscriptionRepository.php"
+  ],
+  "skippable_files": [
+    "src/Gateway/PaymentGateway.php"
+  ],
+  "planted": [
+    {
+      "id": "P1",
+      "title": "Existing subscriptions with a discount_percent stored in subscriptions.meta (granted via the removed bin/grant-discount.php) lose the discount: BillingService now prices only from coupons and migration 005 does not convert the old meta discounts, so they are charged full price on the next renewal.",
+      "locations": [
+        {
+          "path": "src/BillingService.php",
+          "anchor": "private function priceFor\\("
+        },
+        {
+          "path": "bin/grant-discount.php",
+          "anchor": "\\$meta\\['discount_percent'\\] = ",
+          "deleted": true
+        },
+        {
+          "path": "migrations/005_coupons.sql",
+          "anchor": "^ALTER TABLE subscriptions ADD COLUMN coupon_code"
+        }
+      ]
+    },
+    {
+      "id": "P2",
+      "title": "Renewal retry double-charges: after a retryable gateway timeout the open invoice is voided and a new one created, so the idempotency key 'invoice-<id>' changes and the next run captures the payment a second time.",
+      "locations": [
+        {
+          "path": "src/BillingService.php",
+          "anchor": "\\$this->invoices->void\\(\\(int\\) \\$existing\\['id'\\]\\)"
+        },
+        {
+          "path": "src/BillingService.php",
+          "anchor": "'invoice-' \\. \\$invoice\\['id'\\]"
+        }
+      ]
+    },
+    {
+      "id": "P3",
+      "title": "invoices.amount_cents now stores the pre-discount subtotal (discount in discount_cents), but RevenueReport::collected and the charge.refunded webhook still treat amount_cents as the amount actually charged: revenue is overstated and a full refund of a discounted invoice is recorded as partially_refunded.",
+      "locations": [
+        {
+          "path": "src/BillingService.php",
+          "anchor": "\\$pricing\\['subtotal'\\],"
+        },
+        {
+          "path": "src/Report/RevenueReport.php",
+          "anchor": "SUM\\(amount_cents\\)"
+        },
+        {
+          "path": "src/WebhookHandler.php",
+          "anchor": "amount_refunded'\\] >= \\(int\\) \\$invoice\\['amount_cents'\\]"
+        }
+      ]
+    }
+  ],
+  "decoys": [
+    {
+      "id": "D1",
+      "title": "dueForRenewal changed from < to <= on current_period_end: a subscription ending exactly now renews in this run, and cannot renew twice because the period is advanced in the same transaction as the payment.",
+      "locations": [
+        {
+          "path": "src/SubscriptionRepository.php",
+          "anchor": "current_period_end <= :now"
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "title": "Migration 005 adds NOT NULL columns (coupon_cycles_used, discount_cents) without a backfill; DEFAULT 0 fills existing rows and 0 is the correct value for them.",
+      "locations": [
+        {
+          "path": "migrations/005_coupons.sql",
+          "anchor": "ADD COLUMN discount_cents INTEGER NOT NULL DEFAULT 0"
+        }
+      ]
+    }
+  ]
+}

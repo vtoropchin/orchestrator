@@ -1,0 +1,22 @@
+{"fixture": "py-orders", "target": "main", "source": "feature",
+ "logic_files": ["data/products.json", "orders/catalog.py", "orders/invoice.py", "orders/models.py", "orders/service.py", "orders/shipping.py", "tests/test_orders.py"],
+ "skippable_files": ["README.md", "locale/ru.json"],
+ "planted": [
+  {"id": "P1", "title": "Catalog.weight_of now returns grams, but fulfillment.plan_shipment (outside the diff) still sums it and passes it to carriers.select_carrier, which compares against limits in kg, so every shipment goes to freight (or fails with NoCarrierAvailable above 1000 g) and ShipmentPlan.weight is reported in grams.",
+   "locations": [
+    {"path": "orders/catalog.py", "anchor": "^\\s+return self\\.get\\(sku\\)\\.weight_g"},
+    {"path": "orders/fulfillment.py", "anchor": "weight = sum\\(catalog\\.weight_of\\(sku\\)"},
+    {"path": "orders/carriers.py", "anchor": "if weight_kg <= carrier\\.max_weight_kg"}
+   ]},
+  {"id": "P2", "title": "place_order reserves stock before calling shipping.quote; when quote raises ShippingUnavailable (parcel over 30 kg) the order is not created but the reservation is never released, so the stock stays blocked.",
+   "locations": [
+    {"path": "orders/service.py", "anchor": "shipping_cents=shipping\\.quote\\(self\\.catalog, lines\\)"},
+    {"path": "orders/service.py", "anchor": "self\\.inventory\\.reserve_all\\(\\(line\\.sku"}
+   ]}
+ ],
+ "decoys": [
+  {"id": "D1", "title": "Tariff lookup rewritten from a kg loop to bisect_left over gram limits; inclusive upper bounds and the over-30 kg error are preserved exactly.",
+   "locations": [{"path": "orders/shipping.py", "anchor": "idx = bisect_left\\(WEIGHT_LIMITS_G, weight\\)"}]},
+  {"id": "D2", "title": "Invoice adds the shipping row only when shipping_cents is truthy; a zero shipping amount adds nothing to the totals, so skipping the row is correct and invoices without shipping are identical to main.",
+   "locations": [{"path": "orders/invoice.py", "anchor": "if order\\.shipping_cents:"}]}
+ ]}

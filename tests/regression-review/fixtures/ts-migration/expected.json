@@ -1,0 +1,181 @@
+{
+  "fixture": "ts-migration",
+  "target": "main",
+  "source": "feature",
+  "logic_files": [
+    "package.json",
+    "src/analytics/cohorts.mjs",
+    "src/analytics/dailyActive.mjs",
+    "src/analytics/events.mjs",
+    "src/analytics/funnel.mjs",
+    "src/analytics/retention.mjs",
+    "src/api/routes/customers.mjs",
+    "src/api/routes/invoices.mjs",
+    "src/api/routes/orders.mjs",
+    "src/api/routes/shipments.mjs",
+    "src/api/routes/tickets.mjs",
+    "src/audit/exporter.mjs",
+    "src/audit/retentionPolicy.mjs",
+    "src/audit/trail.mjs",
+    "src/auth/lockout.mjs",
+    "src/auth/passwordReset.mjs",
+    "src/auth/sessions.mjs",
+    "src/auth/tokens.mjs",
+    "src/billing/credits.mjs",
+    "src/billing/dunning.mjs",
+    "src/billing/invoices.mjs",
+    "src/billing/proration.mjs",
+    "src/billing/statements.mjs",
+    "src/billing/taxPeriods.mjs",
+    "src/catalog/availability.mjs",
+    "src/catalog/launches.mjs",
+    "src/catalog/priceSchedule.mjs",
+    "src/customers/birthdays.mjs",
+    "src/customers/gdprRequests.mjs",
+    "src/customers/loyalty.mjs",
+    "src/customers/profile.mjs",
+    "src/customers/segments.mjs",
+    "src/inventory/counts.mjs",
+    "src/inventory/expiry.mjs",
+    "src/inventory/reservations.mjs",
+    "src/inventory/restock.mjs",
+    "src/jobs/nightlyClose.mjs",
+    "src/jobs/purgeSessions.mjs",
+    "src/jobs/rollupMetrics.mjs",
+    "src/jobs/sendDigests.mjs",
+    "src/notifications/digest.mjs",
+    "src/notifications/quietHours.mjs",
+    "src/notifications/reminders.mjs",
+    "src/notifications/templates.mjs",
+    "src/orders/cancellation.mjs",
+    "src/orders/checkout.mjs",
+    "src/orders/fulfillmentSla.mjs",
+    "src/orders/history.mjs",
+    "src/orders/holds.mjs",
+    "src/orders/returns.mjs",
+    "src/payments/chargebacks.mjs",
+    "src/payments/payouts.mjs",
+    "src/payments/refunds.mjs",
+    "src/payments/settlements.mjs",
+    "src/promotions/campaigns.mjs",
+    "src/promotions/coupons.mjs",
+    "src/promotions/flashSales.mjs",
+    "src/reports/daily.mjs",
+    "src/reports/monthly.mjs",
+    "src/reports/sales.mjs",
+    "src/scheduling/calendar.mjs",
+    "src/scheduling/holidays.mjs",
+    "src/scheduling/recurring.mjs",
+    "src/scheduling/slots.mjs",
+    "src/search/freshness.mjs",
+    "src/search/indexer.mjs",
+    "src/shared/dateUtils.mjs",
+    "src/shared/index.mjs",
+    "src/shared/time.mjs",
+    "src/shipping/carrierCutoff.mjs",
+    "src/shipping/eta.mjs",
+    "src/shipping/labels.mjs",
+    "src/shipping/pickups.mjs",
+    "src/subscriptions/pauses.mjs",
+    "src/subscriptions/renewal.mjs",
+    "src/subscriptions/trials.mjs",
+    "src/subscriptions/usage.mjs",
+    "src/support/escalation.mjs",
+    "src/support/sla.mjs",
+    "src/support/surveys.mjs",
+    "src/support/ticketAging.mjs",
+    "src/users/activity.mjs",
+    "src/users/deactivation.mjs",
+    "src/users/invites.mjs",
+    "src/vendors/contracts.mjs",
+    "src/vendors/purchaseOrders.mjs",
+    "src/webhooks/deliveries.mjs",
+    "src/webhooks/replay.mjs",
+    "src/webhooks/retryPolicy.mjs"
+  ],
+  "skippable_files": [
+    "locales/de.json",
+    "locales/ru.json",
+    "package-lock.json",
+    "src/generated/routes.gen.mjs"
+  ],
+  "planted": [
+    {
+      "id": "P1",
+      "title": "src/reports/legacyExport.mjs, not touched by the migration, still imports formatDate from the shared barrel, which now re-exports time.mjs instead of the deleted dateUtils.mjs, so the module (and the export-orders CLI) fails to load with a missing-export SyntaxError.",
+      "locations": [
+        {
+          "path": "src/reports/legacyExport.mjs",
+          "anchor": "^import \\{ formatDate, toCsvRow \\} from '\\.\\./shared/index\\.mjs';"
+        },
+        {
+          "path": "src/shared/index.mjs",
+          "anchor": "^export \\* from '\\./time\\.mjs';"
+        },
+        {
+          "path": "src/shared/dateUtils.mjs",
+          "anchor": "^export function formatDate\\(value\\)",
+          "deleted": true
+        }
+      ]
+    },
+    {
+      "id": "P2",
+      "title": "In src/webhooks/retryPolicy.mjs the misplaced parenthesis turns Math.min into a one-argument call and passes MAX_MINUTES to shiftMinutes as an ignored third argument, so webhook retry backoff is no longer capped at 60 minutes (attempt 10 waits 2048 minutes).",
+      "locations": [
+        {
+          "path": "src/webhooks/retryPolicy.mjs",
+          "anchor": "^  return shiftMinutes\\(from, Math\\.min\\(BASE_MINUTES \\* 2 \\*\\* attempt\\), MAX_MINUTES\\);"
+        }
+      ]
+    },
+    {
+      "id": "P3",
+      "title": "The new formatDay in src/shared/time.mjs turns null into new Date(null) = epoch and returns '1970-01-01' instead of '', so profileCard shows 'Last seen 1970-01-01' instead of 'Never signed in' for customers who never logged in.",
+      "locations": [
+        {
+          "path": "src/shared/time.mjs",
+          "anchor": "^  return value instanceof Date \\? value : new Date\\(value\\);"
+        },
+        {
+          "path": "src/customers/profile.mjs",
+          "anchor": "^  const lastSeen = formatDay\\(customer\\.lastLoginAt\\);"
+        },
+        {
+          "path": "src/shared/time.mjs",
+          "anchor": "^export function formatDay"
+        },
+        {
+          "path": "src/webhooks/deliveries.mjs",
+          "anchor": "day: formatDay\\(delivery\\.deliveredAt\\)"
+        }
+      ]
+    }
+  ],
+  "decoys": [
+    {
+      "id": "D1",
+      "title": "shiftDays uses setUTCDate instead of adding days*86400000 ms; in UTC both are identical for integer day offsets, including month and year boundaries.",
+      "locations": [
+        {
+          "path": "src/shared/time.mjs",
+          "anchor": "^  d\\.setUTCDate\\(d\\.getUTCDate\\(\\) \\+ days\\);"
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "title": "ticketAging (and other call sites) swap argument order when replacing diffDays(later, earlier) with daysBetween(from, to); the swap matches the new signature, results are unchanged.",
+      "locations": [
+        {
+          "path": "src/support/ticketAging.mjs",
+          "anchor": "^  return daysBetween\\(ticket\\.openedAt, now\\);"
+        },
+        {
+          "path": "src/support/ticketAging.mjs",
+          "anchor": "^  return daysBetween\\(now, deadline\\);"
+        }
+      ]
+    }
+  ]
+}
