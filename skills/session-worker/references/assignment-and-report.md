@@ -611,8 +611,8 @@ final_receipt_ref: null
   `git commit --no-edit`; возвращает автору только смысловой конфликт.
 - **Пакетная проверка** на закреплённом tip: final verifier (ниже) и reviewer
   (`role: verifier`, `verification_phase: batch_review`) работают параллельно. Reviewer —
-  не автор, не integrator, не соавтор; read-only, тестов не гоняет; ревью на баги и
-  архитектуру всего `start_oid..tip` по процедуре проектного `dev` с уровнем по размеру и
+  не автор, не integrator, не соавтор; read-only, тестов не гоняет; ревью на баги (роль
+  `regression-reviewer`) и архитектуру всего `start_oid..tip` по процедуре проектного `dev` с уровнем по размеру и
   риску путей; находки — в `findings_ref`, число блокирующих — в receipt.
 - **Раунд исправлений** — новое назначение dev-lead с `dev_scope: full` в ветке
   `orch/<run>/fix-<n>` от tip; integrator вливает её с быстрыми проверками brief; затем

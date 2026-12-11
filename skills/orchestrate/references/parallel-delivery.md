@@ -292,9 +292,10 @@ tip и **одновременно** запускает двух независи
 
 1. **Final verifier** (`verification_phase: final_git`) — как в [разделе 6](#6-финальная-проверка-и-решение-пользователя):
    полный набор проверок, все критерии всех задач, diff и история. Тесты прогоняются один раз.
-2. **Reviewer** (`role: verifier`, `verification_phase: batch_review`) — ревью на баги и
-   архитектурное ревью всего diff `start_oid..tip` по процедуре проектного `dev` (уровень — по
-   размеру и риску путей из `REVIEW.md`, security-ревью на security-путях). Тесты не гоняет.
+2. **Reviewer** (`role: verifier`, `verification_phase: batch_review`) — ревью на баги ролью
+   `regression-reviewer` и архитектурное ревью всего diff `start_oid..tip` по процедуре
+   проектного `dev` (уровень — по размеру и риску путей из `REVIEW.md`, security-ревью на
+   security-путях). Тесты не гоняет.
    Итог — список находок с severity, файлом и фактами в detail; в receipt `findings_blocking`.
 
 Pass verifier и `findings_blocking: 0` → `acceptance=accepted`, дальше как в разделе 6.

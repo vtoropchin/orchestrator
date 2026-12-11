@@ -115,7 +115,8 @@ Desktop собраны в отдельном [адаптере](skills/orchestra
    make -C /путь/к/orchestrator install
    ```
    Первый вопрос — рабочая директория (по умолчанию — каталог, откуда запущен make);
-   укажите проект. В диалоге CLI выбрать все скилы набора (`adapt`, `dev`, `clean-architecture`,
+   укажите проект. В диалоге CLI выбрать все скилы набора (`adapt`, `dev`, `regression-review`
+   — им `dev` делает ревью на баги, `clean-architecture`,
    `solid-design`, `component-structure`, `architectural-boundaries`,
    `use-cases-and-entities`, `testable-architecture`, `code-organization`,
    `details-and-deferral`), агентов, которыми пользуетесь
@@ -136,8 +137,9 @@ Desktop собраны в отдельном [адаптере](skills/orchestra
 **Как набор работает в разных клиентах.** Роли агентов (`architecture-reviewer`,
 `implementer` и др.) хранятся нейтральными файлами в `skills/dev/references/agents/`; `dev`
 запускает их именованным агентом клиента, общим субагентом с файлом роли или, если
-субагентов нет, отдельным проходом в основном контексте. Ревью на баги идёт встроенной
-командой клиента или субагентом-ревьюером. Подробности —
+субагентов нет, отдельным проходом в основном контексте. Ревью на баги на любом клиенте —
+роль `regression-reviewer` по методике скила `regression-review`; встроенное ревью клиента
+(если есть) добавляется вторым мнением на уровне `high`. Подробности —
 [runtime.md](skills/dev/references/runtime.md); имена инструментов Claude Code — в адаптерах
 [dev](skills/dev/references/runtime-claude-code.md) и
 [adapt](skills/adapt/references/runtime-claude-code.md). Ручной путь адаптации —

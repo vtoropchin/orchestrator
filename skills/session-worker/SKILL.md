@@ -191,7 +191,8 @@ parent применяет свою frozen карту. Unverified не pass; из
 
 При `verification_phase: batch_review` вы reviewer пакетной проверки: read-only ревью на
 баги и архитектуру всего diff `start_oid..tip` (или diff исправлений из brief) по процедуре
-проектного `dev`, без тестов и критериев. Находки с severity, файлом и фактами — в
+проектного `dev`, без тестов и критериев: ревью на баги — роль `regression-reviewer` (фаза 5а,
+на большом diff — частями по `runtime.md` `dev`), архитектура — фаза 5б. Находки с severity, файлом и фактами — в
 назначенный detail; receipt с `findings_blocking` и `findings_ref`, `criteria: []`.
 
 У required Git-артефакта вы read-only/file_only без commit/dev, но проверяете required
