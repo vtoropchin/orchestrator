@@ -707,7 +707,9 @@ Git-receipt этой policy: policy, observed repository/common_dir/worktree, ta
 Pass открывает parent `acceptance=accepted` для всего запуска. Слияние интеграции в
 `target_ref`, push и PR — только по отдельному решению пользователя: для локального слияния
 parent назначает Git-owner по `git-grant`, результат снова проверяет независимый verifier.
-Уборка worktree и веток — служебная операция parent после acceptance.
+Уборка worktree и веток — служебная операция parent после acceptance; после доказанного
+влития tip интеграции в `target_ref` parent сам удаляет все worktree и ветки `orch/<run>/*`,
+включая интеграционную, без `--force`/`-D`.
 
 ## Coordinator-summary
 
