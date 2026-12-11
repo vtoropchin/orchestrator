@@ -86,6 +86,8 @@
 - Контракт ревью: `sh .claude/skills/dev/scripts/review-lint.sh`.
 - Jev в `orchestrate` и шаги `make install` (`.env`, `AGENTS.md`): `python3 -m unittest discover -s tests/orchestrate`
   (без внешней сети: сохранённые ответы и сервер на 127.0.0.1).
+- Фикстуры `regression-review`, его оценщик и `changed-files.sh`: `python3 -m unittest discover -s tests/regression-review`
+  (временные git-репозитории, без сети; поведенческие прогоны ревьюера — по `tests/regression-review/README.md`).
 
 Проверка метаданных требует uv/uvx при наличии пакетов; исходник skills-ref закреплён
 коммитом в скрипте. Загрузка идёт в кэш uv, `.env` не подхватывается. Библиотека

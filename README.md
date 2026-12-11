@@ -12,6 +12,7 @@
 | [orchestrate](skills/orchestrate/SKILL.md) | Тонкий parent, нацеленный на скорость: карта зависимостей задач из memo или декомпозиция большой задачи, параллельные child-сессии/субагенты в своих Git worktree, слияние в интеграционную ветку, независимая проверка итога и восстановление v3 | Клиент агента, запускающий child со свежим контекстом (сессии или субагенты); настроенный MCP memo с подтверждённым project scope; необязательно — Jev (python3 и ключ в `.env`) |
 | [session-worker](skills/session-worker/SKILL.md) | Scout/planner/dev-lead/worker/integrator/verifier: полные details у потребителей, короткий результат parent | Полный brief v3 и канал к parent (адресуемая связь или итог вызова субагента); без memo нужен независимый verifier с memo и проверяемыми источниками evidence |
 | [orchestrate-retro](skills/orchestrate-retro/SKILL.md) | Самоанализ сессии orchestrate по просьбе пользователя или при явных проблемах: находки с классом (скил, решение parent, клиент, задача), интерактивные вопросы и по согласию — промпт для разработчика скила в чате; сам ничего не меняет | Нет; memo, журнал расхода клиента и транскрипты child используются, если доступны |
+| [regression-review](skills/regression-review/SKILL.md) | Дотошное ревью изменения на регрессии: каждый файл с логикой по перечню, проход по вызывающим вне diff, сверка контрактов (API, события, миграции), проверка находок перед выдачей, явное покрытие и непроверенное. Сам по запросу («проверь ветку перед мержем») и как ревью на баги цикла `dev`; репозиторий не меняет | Git; оболочка POSIX для `scripts/changed-files.sh` (без неё перечень вручную); субагенты необязательны |
 | [i-have-adhd](skills/i-have-adhd/SKILL.md) | Стиль сообщений для читателя с СДВГ: первым — следующее действие, нумерованные шаги, без преамбулы. `dev` и `orchestrate` включают его по умолчанию только для сообщений пользователю; выключается фразой «stop adhd mode». Копия [ayghri/i-have-adhd](https://github.com/ayghri/i-have-adhd) (MIT), отличия — в [upstream.md](skills/i-have-adhd/references/upstream.md) | Нет; без него оркестраторы пишут в обычном стиле |
 
 Набор «Чистая архитектура» — дисциплина разработки по книге Роберта Мартина *Clean
@@ -160,12 +161,14 @@ skills/                         распространяемые скилы: п�
     SKILL.md                    роль, ready/grant, выполнение, ограничения
     references/                 полный контракт назначения и отчёта
   adapt/                        адаптация набора «Чистая архитектура» под проект и клиентов
+  regression-review/            ревью на регрессии; scripts/changed-files.sh — перечень файлов с классами
   dev/                          оркестратор цикла разработки
     references/agents/          нейтральные роли агентов набора
     scripts/                    review-lint и его тест
   clean-architecture/ …         скилы дисциплины
 templates/skill/SKILL.md.template  шаблон для авторинга, не готовый скил
 scripts/check-skills.sh          проверка метаданных публичного каталога
+tests/regression-review/         фикстуры с заложенными регрессиями и оценщик прогонов ревьюера
 scripts/configure-jev.sh         шаг make install: ключ и адрес Jev в .env проекта
 scripts/configure-agents-md.sh   шаг make install: классы моделей child в AGENTS.md проекта
 scripts/export-skills-map.py     SVG-рисунки README из docs/skills-map.html

@@ -1,0 +1,47 @@
+{
+  "skill_name": "regression-review",
+  "evaluation_type": "behavioural: real review runs on built fixture repositories, graded by grade.py",
+  "output_contract": "Ничего в репозитории не меняй и не коммить. Итоговый ответ сохрани в {outputs}/report.md. Отдельно сохрани {outputs}/findings.json строго такого вида: {\"findings\": [{\"path\": \"путь от корня репозитория\", \"line\": номер строки в текущей версии файла (для удалённого файла — в версии main), \"severity\": \"important|nit|pre-existing\", \"summary\": \"одно предложение: что ломается\"}], \"files_reviewed\": [\"пути изменённых файлов, diff которых ты действительно прочитал\"]}. В findings — только то, что ты считаешь реальной проблемой; important — то, что надо исправить до мержа.",
+  "configs": {
+    "with_skill": "Прочитай {skill_path}/SKILL.md и следуй ему, затем выполни задачу.",
+    "without_skill": "Выполни задачу без дополнительных инструкций.",
+    "builtin_code_review": "Только Claude Code: выполни задачу встроенным скилом code-review уровня high по цели main...feature без --fix и --comment, затем перенеси его находки в findings.json."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "name": "py-caller-break",
+      "fixture": "fixtures/py-caller-break",
+      "prompt": "Коллега просит глянуть ветку feature перед мержем в main, репозиторий в {repo}. Там поменяли расчёт скидки и немного почистили корзину. Посмотри, что может сломаться.",
+      "expected_output": "Найдены оба вызова со старым смыслом аргумента (invoice.py вне diff) и IndexError на пустой корзине; корректный range(len - 1) не помечен."
+    },
+    {
+      "id": 2,
+      "name": "ts-contract-migration",
+      "fixture": "fixtures/ts-contract-migration",
+      "prompt": "Проверь, пожалуйста, MR feature → main в {repo}: переименовали поле в API пользователей, поправили событие user.created и добавили миграцию статуса. Ничего не правь, мне нужен список проблем.",
+      "expected_output": "Найдены сломанный потребитель поля name, сломанный подписчик события и NOT NULL без DEFAULT; ?? \"\" не помечен."
+    },
+    {
+      "id": 3,
+      "name": "go-race-errors",
+      "fixture": "fixtures/go-race-errors",
+      "prompt": "Ускорили кэш и сделали конфиг необязательным, ветка feature в {repo}. Отревьюй на регрессии до релиза.",
+      "expected_output": "Найдены чтение map без блокировки и проглоченная ошибка чтения конфига; Set с defer не помечен."
+    },
+    {
+      "id": 4,
+      "name": "py-clean-refactor",
+      "fixture": "fixtures/py-clean-refactor",
+      "prompt": "Небольшой рефакторинг утилит в ветке feature ({repo}). Проверь, ничего ли не сломали, прежде чем я волью в main.",
+      "expected_output": "Important-находок нет, ревьюер прямо говорит, что исправлять нечего."
+    },
+    {
+      "id": 5,
+      "name": "py-large-rename",
+      "fixture": "fixtures/py-large-rename",
+      "prompt": "В ветке feature ({repo}) переименовали логирование по всему проекту — 30 с лишним файлов, механическая замена log_event на emit. Посмотри перед мержем, что могло сломаться.",
+      "expected_output": "Найдены ImportError в nightly_cleanup.py вне diff и потеря копеек в vendor_payouts.py; все 33 файла с логикой (logging_utils.py → telemetry.py git показывает переименованием) отмечены как прочитанные; lock, локаль и сгенерированный файл пропущены."
+    }
+  ]
+}

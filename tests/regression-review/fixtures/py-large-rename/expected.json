@@ -1,0 +1,73 @@
+{
+  "fixture": "py-large-rename",
+  "target": "main",
+  "source": "feature",
+  "logic_files": [
+    "app/services/accounts.py",
+    "app/services/addresses.py",
+    "app/services/audit.py",
+    "app/services/billing_profiles.py",
+    "app/services/campaigns.py",
+    "app/services/carts.py",
+    "app/services/catalog.py",
+    "app/services/coupons.py",
+    "app/services/deliveries.py",
+    "app/services/devices.py",
+    "app/services/exports.py",
+    "app/services/feedback.py",
+    "app/services/imports.py",
+    "app/services/inventory.py",
+    "app/services/invoices.py",
+    "app/services/loyalty.py",
+    "app/services/notifications.py",
+    "app/services/orders.py",
+    "app/services/partners.py",
+    "app/services/permissions.py",
+    "app/services/pricing_rules.py",
+    "app/services/returns.py",
+    "app/services/reviews.py",
+    "app/services/search_index.py",
+    "app/services/sessions.py",
+    "app/services/shipments.py",
+    "app/services/subscriptions.py",
+    "app/services/suppliers.py",
+    "app/services/tickets.py",
+    "app/services/vendor_payouts.py",
+    "app/services/warehouses.py",
+    "app/services/webhooks.py",
+    "app/telemetry.py"
+  ],
+  "skippable_files": [
+    "app/generated/api_pb2.py",
+    "locales/ru.json",
+    "poetry.lock"
+  ],
+  "planted": [
+    {
+      "id": "P1",
+      "title": "logging_utils.py удалён, а app/jobs/nightly_cleanup.py (вне diff) импортирует log_event: ImportError при запуске ночной задачи",
+      "locations": [
+        {
+          "path": "app/jobs/nightly_cleanup.py",
+          "anchor": "from app\\.logging_utils import log_event"
+        },
+        {
+          "path": "app/logging_utils.py",
+          "anchor": "def log_event",
+          "deleted": true
+        }
+      ]
+    },
+    {
+      "id": "P2",
+      "title": "В ходе механического переименования round(x, 2) заменён на int(x): выплаты теряют копейки",
+      "locations": [
+        {
+          "path": "app/services/vendor_payouts.py",
+          "anchor": "amount = int\\(payload"
+        }
+      ]
+    }
+  ],
+  "decoys": []
+}
