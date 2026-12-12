@@ -122,7 +122,7 @@ phase_criteria:
   content_required_ids: [] # parent-approved pass до Git-grant
   deferred_git_final_ids: [] # ровно эти IDs deferred_git_final в content receipt
   final_required_ids: [] # точно весь expected_criterion_ids
-checks: [] # дословная команда/метод, cwd, ожидание
+checks: [] # дословная команда/метод, cwd, ожидание, ожидаемая длительность; wait: предел foreground и способ ждать фон (от parent)
 allowed_effects: []
 forbidden_effects: []
 bounded_subagents: <нет либо процедура, предел и учёт слотов parent>
@@ -256,6 +256,14 @@ stdout/diff/source/full brief/evidence и не обходите предел п�
 шаг, «готов к commit» — пишите в свой detail как evidence, не сообщением. Вопрос и блокер
 отправляйте сразу, не копите до итога. Каждое штатное одобрение клиента, которое
 запрашивалось (операция, механизм, решение), отметьте в detail: parent сверит его с прогнозом.
+
+**Не завершайте ход ожиданием.** Клиент может будить parent и концом хода child, без
+сообщения. Долгую проверку (сборка, полный прогон тестов, деплой на стенд) запускайте в
+foreground с таймаутом не меньше ожидаемой длительности либо, если она длиннее предела
+foreground клиента (`checks.wait` в brief), разбейте на части в пределе либо запускайте в
+фоне, только если клиент даёт дождаться результата внутри того же хода. Ход заканчивается только `ready`, `question` или итогом;
+фраза «жду прогона тестов» в конце хода — нарушение. Нельзя дождаться в ходе (нет
+средства, процесс дольше всех пределов) — `question` с фактами, а не пустой конец хода.
 
 | `kind` | Содержание / полномочия |
 |---|---|
@@ -598,8 +606,8 @@ final_receipt_ref: null
   `git commit --no-edit`; возвращает автору только смысловой конфликт.
 - **Пакетная проверка** на закреплённом tip: final verifier (ниже) и reviewer
   (`role: verifier`, `verification_phase: batch_review`) работают параллельно. Reviewer —
-  не автор, не integrator, не соавтор; read-only, тестов не гоняет; ревью на баги и
-  архитектуру всего `start_oid..tip` по процедуре проектного `dev` с уровнем по размеру и
+  не автор, не integrator, не соавтор; read-only, тестов не гоняет; ревью на баги (роль
+  `regression-reviewer`) и архитектуру всего `start_oid..tip` по процедуре проектного `dev` с уровнем по размеру и
   риску путей; находки — в `findings_ref`, число блокирующих — в receipt.
 - **Раунд исправлений** — новое назначение dev-lead с `dev_scope: full` в ветке
   `orch/<run>/fix-<n>` от tip; integrator вливает её с быстрыми проверками brief; затем
@@ -699,7 +707,9 @@ Git-receipt этой policy: policy, observed repository/common_dir/worktree, ta
 Pass открывает parent `acceptance=accepted` для всего запуска. Слияние интеграции в
 `target_ref`, push и PR — только по отдельному решению пользователя: для локального слияния
 parent назначает Git-owner по `git-grant`, результат снова проверяет независимый verifier.
-Уборка worktree и веток — служебная операция parent после acceptance.
+Уборка worktree и веток — служебная операция parent после acceptance; после доказанного
+влития tip интеграции в `target_ref` parent сам удаляет все worktree и ветки `orch/<run>/*`,
+включая интеграционную, без `--force`/`-D`.
 
 ## Coordinator-summary
 

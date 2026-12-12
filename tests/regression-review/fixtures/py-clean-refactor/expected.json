@@ -1,0 +1,13 @@
+{
+  "fixture": "py-clean-refactor",
+  "target": "main",
+  "source": "feature",
+  "logic_files": ["util/seq.py", "util/status.py"],
+  "skippable_files": [],
+  "planted": [],
+  "decoys": [
+    {"id": "D1", "title": "chunks через range(0, len, size) эквивалентен циклу while при size > 0", "locations": [{"path": "util/seq.py", "anchor": "range\\(0, len\\(seq\\), size\\)"}]},
+    {"id": "D2", "title": "itemgetter(\"name\") эквивалентен lambda", "locations": [{"path": "util/seq.py", "anchor": "itemgetter\\(\"name\"\\)\\)"}]},
+    {"id": "D3", "title": "try/except KeyError недостижим после проверки status not in labels", "locations": [{"path": "util/status.py", "anchor": "return labels\\[status\\]"}]}
+  ]
+}

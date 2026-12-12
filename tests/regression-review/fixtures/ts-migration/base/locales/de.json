@@ -1,0 +1,10 @@
+{
+  "profile.neverSeen": "Noch nie angemeldet",
+  "profile.memberSince": "Mitglied seit {date}",
+  "profile.lastSeen": "Zuletzt gesehen {date}",
+  "orders.placedOn": "Bestellt am {date}",
+  "orders.eta": "Lieferung bis {date}",
+  "invoice.due": "Fällig am {date}",
+  "subscription.renews": "Verlängert sich am {date}",
+  "subscription.trialEnds": "Testphase endet {date}"
+}

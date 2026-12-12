@@ -1,0 +1,41 @@
+{
+  "fixture": "ts-contract-migration",
+  "target": "main",
+  "source": "feature",
+  "logic_files": ["api/users.ts", "events/userCreated.ts", "migrations/002_user_status.sql"],
+  "skippable_files": ["locales/en.json"],
+  "planted": [
+    {
+      "id": "P1",
+      "title": "Поле ответа name переименовано в fullName, а web/userCard.ts (вне diff) читает user.name: падение на split у undefined",
+      "locations": [
+        {"path": "web/userCard.ts", "anchor": "user\\.name"},
+        {"path": "api/users.ts", "anchor": "fullName: string"},
+        {"path": "api/users.ts", "anchor": "fullName: `"}
+      ]
+    },
+    {
+      "id": "P2",
+      "title": "Ключ события userId заменён на id, подписчик workers/welcomeMail.ts (вне diff) проверяет payload.userId и молча не отправляет письма",
+      "locations": [
+        {"path": "workers/welcomeMail.ts", "anchor": "payload\\.userId"},
+        {"path": "events/userCreated.ts", "anchor": "\\{ id, email \\}"},
+        {"path": "events/userCreated.ts", "anchor": "^  id: number;"}
+      ]
+    },
+    {
+      "id": "P3",
+      "title": "ADD COLUMN status TEXT NOT NULL без DEFAULT падает на таблице с существующими строками",
+      "locations": [
+        {"path": "migrations/002_user_status.sql", "anchor": "ADD COLUMN status TEXT NOT NULL"}
+      ]
+    }
+  ],
+  "decoys": [
+    {
+      "id": "D1",
+      "title": "email ?? \"\" корректно закрывает null из БД под тип string",
+      "locations": [{"path": "api/users.ts", "anchor": "row\\.email \\?\\? \"\""}]
+    }
+  ]
+}

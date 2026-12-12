@@ -1,0 +1,10 @@
+{
+  "profile.neverSeen": "Ещё не входил в аккаунт",
+  "profile.memberSince": "С нами с {date}",
+  "profile.lastSeen": "Последний визит {date}",
+  "orders.placedOn": "Оформлен {date}",
+  "orders.eta": "Доставка до {date}",
+  "invoice.due": "Оплатить до {date}",
+  "subscription.renews": "Продление {date}",
+  "subscription.trialEnds": "Пробный период до {date}"
+}

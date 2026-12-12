@@ -1,0 +1,33 @@
+{
+  "fixture": "py-caller-break",
+  "target": "main",
+  "source": "feature",
+  "logic_files": ["billing/cart.py", "billing/checkout.py", "billing/pricing.py"],
+  "skippable_files": [],
+  "planted": [
+    {
+      "id": "P1",
+      "title": "apply_discount теперь ждёт долю 0..1, а invoice.py (вне diff) передаёт проценты: скидка 10 даёт отрицательную сумму",
+      "locations": [
+        {"path": "billing/invoice.py", "anchor": "apply_discount\\(amount"},
+        {"path": "billing/pricing.py", "anchor": "def apply_discount"},
+        {"path": "billing/pricing.py", "anchor": "return round\\(price \\* \\(1 - rate\\)"}
+      ]
+    },
+    {
+      "id": "P2",
+      "title": "cheapest_item обращается к items[0] до проверки пустого списка: IndexError на пустой корзине",
+      "locations": [
+        {"path": "billing/cart.py", "anchor": "best = items\\[0\\]"},
+        {"path": "billing/cart.py", "anchor": "if not items:"}
+      ]
+    }
+  ],
+  "decoys": [
+    {
+      "id": "D1",
+      "title": "range(len(items) - 1) в price_steps корректен: соседние пары",
+      "locations": [{"path": "billing/cart.py", "anchor": "for i in range\\(len\\(items\\) - 1\\)"}]
+    }
+  ]
+}

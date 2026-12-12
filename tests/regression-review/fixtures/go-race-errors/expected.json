@@ -1,0 +1,33 @@
+{
+  "fixture": "go-race-errors",
+  "target": "main",
+  "source": "feature",
+  "logic_files": ["cache/cache.go", "config/config.go"],
+  "skippable_files": [],
+  "planted": [
+    {
+      "id": "P1",
+      "title": "Get читает map без блокировки при конкурентном Set: гонка данных, в Go — fatal error: concurrent map read and map write",
+      "locations": [
+        {"path": "cache/cache.go", "anchor": "v, ok := c\\.items\\[key\\]"},
+        {"path": "cache/cache.go", "anchor": "func \\(c \\*Cache\\) Get"}
+      ]
+    },
+    {
+      "id": "P2",
+      "title": "Любая ошибка чтения (права, не тот путь) теперь проглатывается: сервис стартует с пустым DSN вместо остановки в main",
+      "locations": [
+        {"path": "config/config.go", "anchor": "return &cfg, nil\\n\\t\\}"},
+        {"path": "config/config.go", "anchor": "if err != nil \\{\\n\\t\\treturn &cfg, nil"},
+        {"path": "config/config.go", "anchor": "data, err := os\\.ReadFile"}
+      ]
+    }
+  ],
+  "decoys": [
+    {
+      "id": "D1",
+      "title": "Set с defer Unlock эквивалентен прежнему коду",
+      "locations": [{"path": "cache/cache.go", "anchor": "func \\(c \\*Cache\\) Set"}]
+    }
+  ]
+}

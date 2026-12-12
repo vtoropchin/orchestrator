@@ -1,0 +1,106 @@
+[
+ {
+  "query": "глянь ветку feature/billing-v2 перед мержем в master, там Лёша переписал расчёт скидок и купонов, боюсь что-то отвалится у старых подписок",
+  "should_trigger": true
+ },
+ {
+  "query": "MR !482 в гитлабе — переделали формат события order.created (amount теперь в копейках). ветка у меня локально, проверь что потребители не сломаются",
+  "should_trigger": true
+ },
+ {
+  "query": "what will break if I merge my uncommitted changes? I changed UserRepo.find_by_email to return None instead of raising NotFound",
+  "should_trigger": true
+ },
+ {
+  "query": "Отревьюй последние 3 коммита на этой ветке, особенно миграцию 0042_add_currency — на проде в payments 40 млн строк",
+  "should_trigger": true
+ },
+ {
+  "query": "перед релизом 2.14 пройдись по диффу release/2.14...main и найди регрессии. нужен честный список что не успел проверить",
+  "should_trigger": true
+ },
+ {
+  "query": "Can you do a thorough review of branch fix/retry-timeout against develop before I merge? worried about the idempotency key change in gateway/client.ts",
+  "should_trigger": true
+ },
+ {
+  "query": "мы мигрировали весь src/ с moment на date-fns, ~90 файлов, коллега говорит механическая замена. проверь перед мержем что ничего не поехало",
+  "should_trigger": true
+ },
+ {
+  "query": "посмотри мои незакоммиченные правки в orders/service.py и fulfillment/ — я перевёл вес с кг на граммы, кто-то ещё мог использовать старые единицы",
+  "should_trigger": true
+ },
+ {
+  "query": "review my last two commits for bugs before I push (git diff HEAD~2) — refactored cache invalidation in pkg/cache, there are goroutines involved",
+  "should_trigger": true
+ },
+ {
+  "query": "после коммита a1b2c3d (рефакторинг ретраев вебхуков) хочу до мержа в main понять, что он может сломать у вызывающего кода — сам код ещё не выкатывали",
+  "should_trigger": true
+ },
+ {
+  "query": "проверь архитектуру модуля billing: не нарушает ли он правило зависимостей, у нас ядро импортирует sqlalchemy напрямую",
+  "should_trigger": false
+ },
+ {
+  "query": "сделай security review ветки auth-refactor: JWT, refresh-токены, CSRF на формах логина",
+  "should_trigger": false
+ },
+ {
+  "query": "упрости код в utils/date_helpers.py — там много дублирования, поведение менять нельзя",
+  "should_trigger": false
+ },
+ {
+  "query": "напиши регрессионные тесты для calculate_discount в billing/discounts.py, чтобы старые купоны не сломались при следующих правках",
+  "should_trigger": false
+ },
+ {
+  "query": "отревьюй мой README и docs/architecture.md — понятно ли написано для новичков в команде",
+  "should_trigger": false
+ },
+ {
+  "query": "tests fail after merging main: TypeError: Cannot read properties of undefined (reading 'id') at webhooks/handler.ts:88 — please fix it",
+  "should_trigger": false
+ },
+ {
+  "query": "оставь комментарии к PR #231 на GitHub по стилю и неймингу, линтер у нас не настроен",
+  "should_trigger": false
+ },
+ {
+  "query": "посчитай метрики устойчивости компонентов и найди циклы зависимостей между пакетами нашего монорепо",
+  "should_trigger": false
+ },
+ {
+  "query": "как настроить в GitLab CI автоматическое ревью MR с помощью LLM? нужен пример .gitlab-ci.yml и где хранить токен",
+  "should_trigger": false
+ },
+ {
+  "query": "реализуй экспорт заказов в CSV в orders/export.py с тестами, и в конце не забудь ревью",
+  "should_trigger": false
+ },
+ {
+  "query": "коллега поменял сигнатуру PricingService.quote — теперь возвращает Money вместо float. ветка pricing-money, безопасно ли её мержить?",
+  "should_trigger": true
+ },
+ {
+  "query": "hey, before we tag v3.2 can you look over everything since v3.1 and tell me if anything risky slipped in? we changed the job queue retry logic",
+  "should_trigger": true
+ },
+ {
+  "query": "посмотри мой PR в ветке feat/notify, там добавлен новый эндпоинт и поменян сериализатор уведомлений",
+  "should_trigger": true
+ },
+ {
+  "query": "оцени качество кода в модуле reports/ — что бы ты переписал, если бы было время",
+  "should_trigger": false
+ },
+ {
+  "query": "после деплоя 2.13 у части пользователей пропали уведомления, вот лог: KeyError 'channel' in notify/router.py:57. найди причину и почини",
+  "should_trigger": false
+ },
+ {
+  "query": "сгенерируй описание для MR по ветке feat/notify: что изменилось и зачем, для ревьюеров",
+  "should_trigger": false
+ }
+]

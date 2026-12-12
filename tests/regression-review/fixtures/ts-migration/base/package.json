@@ -1,0 +1,16 @@
+{
+  "name": "storefront-core",
+  "version": "2.7.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/",
+    "gen:routes": "node scripts/gen-routes.mjs"
+  },
+  "devDependencies": {
+    "eslint": "^9.14.0"
+  }
+}

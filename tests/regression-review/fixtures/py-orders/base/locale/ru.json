@@ -1,0 +1,10 @@
+{
+  "order": "Заказ",
+  "subtotal": "Сумма",
+  "vat": "НДС",
+  "total": "Итого",
+  "status.new": "Новый",
+  "status.paid": "Оплачен",
+  "status.shipped": "Отправлен",
+  "status.cancelled": "Отменён"
+}

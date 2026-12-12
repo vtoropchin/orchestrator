@@ -106,6 +106,12 @@ processes_finished/ownership_released. Source/diff/stdout/full brief остаю�
 выполнен, «готов к commit») и запрошенные одобрения клиента (операция, механизм, решение)
 пишите в detail, не сообщением.
 
+Конец вашего хода тоже может будить parent. Не завершайте ход ожиданием («жду прогона
+тестов»): долгую проверку (сборка, полный прогон тестов, деплой на стенд) запускайте в
+foreground с достаточным таймаутом; дольше предела foreground клиента (`checks.wait` в
+brief или схема инструмента) — частями в пределе, а в фоне — только если клиент даёт
+дождаться результата в том же ходе. Ход заканчивается `ready`, `question` или итогом; дождаться нельзя — `question` с фактами.
+
 После release не пишите без нового grant. Repair назначает parent: новые assignment,
 монотонный attempt, version/details и ready/grant; старые evidence не переписываются.
 Два неудачных repair стратегии требуют диагноза/вариантов parent, не сброса счётчика
@@ -185,7 +191,8 @@ parent применяет свою frozen карту. Unverified не pass; из
 
 При `verification_phase: batch_review` вы reviewer пакетной проверки: read-only ревью на
 баги и архитектуру всего diff `start_oid..tip` (или diff исправлений из brief) по процедуре
-проектного `dev`, без тестов и критериев. Находки с severity, файлом и фактами — в
+проектного `dev`, без тестов и критериев: ревью на баги — роль `regression-reviewer` (фаза 5а,
+на большом diff — частями по `runtime.md` `dev`), архитектура — фаза 5б. Находки с severity, файлом и фактами — в
 назначенный detail; receipt с `findings_blocking` и `findings_ref`, `criteria: []`.
 
 У required Git-артефакта вы read-only/file_only без commit/dev, но проверяете required

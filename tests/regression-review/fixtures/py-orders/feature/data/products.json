@@ -1,0 +1,8 @@
+[
+  {"sku": "BK-001", "name": "Notebook A5", "price_cents": 450, "weight_g": 250},
+  {"sku": "MG-010", "name": "Ceramic mug", "price_cents": 890, "weight_g": 400},
+  {"sku": "KT-200", "name": "Electric kettle", "price_cents": 3490, "weight_g": 1200},
+  {"sku": "RK-500", "name": "Steel shelf rack", "price_cents": 12900, "weight_g": 12000},
+  {"sku": "PC-002", "name": "Postcard", "price_cents": 120, "weight_g": 50},
+  {"sku": "LM-030", "name": "Desk lamp (old model)", "price_cents": 2100, "weight_g": 900, "active": false}
+]
