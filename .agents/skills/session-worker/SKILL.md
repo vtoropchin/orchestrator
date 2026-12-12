@@ -21,7 +21,8 @@ Parent управляет очередью, границами,
 Назначение старше вложенной процедуры (`dev`, `adapt`, `memo-bootstrap` и др.): её вопросы и
 отчёт пользователю идут parent, записи памяти — в назначенные IDs и `memo_proposals_ref`,
 субагенты — в пределах `bounded_subagents`, правка файлов — только из `write_paths`, Git —
-только по `git-grant`. Проверки и ревью процедуры выполняйте полностью.
+только по `git-grant`. Проверки и ревью процедуры выполняйте полностью, кроме
+`dev_scope: implement_only` (режим `batch`, ниже).
 
 Прочитайте [контракт назначения и отчёта](references/assignment-and-report.md) **до ready**.
 Он входит в пакет и не требует соседних скилов. Все пути ресурсов — от корня пакета,
@@ -36,7 +37,8 @@ Parent управляет очередью, границами,
   Отсутствующее обязательное не додумывайте и не заменяйте пользовательским/файловым каналом.
 - Загрузите применимые инструкции. Для разработки проектный `dev` при наличии обязателен
   и приоритетнее глобального. **Dev-lead ведёт весь локальный цикл** с реализацией,
-  проверками и ревью, не только одну фазу. Read-only scout/planner/research/verifier
+  проверками и ревью, не только одну фазу; при `dev_scope: implement_only` — фазы до
+  реализации включительно и только тесты своей задачи (раздел `batch` контракта). Read-only scout/planner/research/verifier
   выполняет назначенную процедуру без навязанного dev. Доступный файл можно прочитать
   напрямую, но не заявляйте вызов незарегистрированного скила. Общий `dev` не переписывайте.
 - Отправьте `ready`: понятая цель, границы/эффекты, criterion IDs, refs, ограничения
@@ -104,6 +106,12 @@ processes_finished/ownership_released. Source/diff/stdout/full brief остаю�
 выполнен, «готов к commit») и запрошенные одобрения клиента (операция, механизм, решение)
 пишите в detail, не сообщением.
 
+Конец вашего хода тоже может будить parent. Не завершайте ход ожиданием («жду прогона
+тестов»): долгую проверку (сборка, полный прогон тестов, деплой на стенд) запускайте в
+foreground с достаточным таймаутом; дольше предела foreground клиента (`checks.wait` в
+brief или схема инструмента) — частями в пределе, а в фоне — только если клиент даёт
+дождаться результата в том же ходе. Ход заканчивается `ready`, `question` или итогом; дождаться нельзя — `question` с фактами.
+
 После release не пишите без нового grant. Repair назначает parent: новые assignment,
 монотонный attempt, version/details и ready/grant; старые evidence не переписываются.
 Два неудачных repair стратегии требуют диагноза/вариантов parent, не сброса счётчика
@@ -131,9 +139,12 @@ worktree чистый, процессы остановлены, в summary `bran
 
 ### Integrator
 
-Не автор веток пакета; владеет worktree интеграционной ветки. Для каждой ветки по порядку:
+Не автор веток пакета; владеет worktree интеграционной ветки. Если вас запустили заранее,
+до сдачи веток, сдайте ready (worktree, HEAD = `integration_tip`) и ждите grant с
+`merge_batch`; до grant не сливайте. Для каждой ветки по порядку:
 сверить tip с `branch_tip_oid`, сохранить intent, `git merge --no-ff --no-commit <oid>`,
-решить только очевидный текстовый конфликт с записью решения, прогнать быстрые проверки,
+решить только очевидный текстовый конфликт с записью решения, прогнать быстрые проверки
+(при `checks: []` в режиме `batch` — не прогонять),
 зелёные — `git commit --no-edit`, иначе `git merge --abort` и вернуть ветку parent с фактами.
 Intent и итог каждого шага — в detail, intent перед merge и commit подтверждайте get сами;
 parent об этих шагах не уведомляйте. Parent — `ready`, `question` при drift, смысловом
@@ -178,6 +189,12 @@ risks/unverified, fingerprints_rechecked и release. Карту phase_criteria �
 parent применяет свою frozen карту. Unverified не pass; изменение после аудита
 инвалидирует verdict. Только parent acceptance открывает downstream.
 
+При `verification_phase: batch_review` вы reviewer пакетной проверки: read-only ревью на
+баги и архитектуру всего diff `start_oid..tip` (или diff исправлений из brief) по процедуре
+проектного `dev`, без тестов и критериев: ревью на баги — роль `regression-reviewer` (фаза 5а,
+на большом diff — частями по `runtime.md` `dev`), архитектура — фаза 5б. Находки с severity, файлом и фактами — в
+назначенный detail; receipt с `findings_blocking` и `findings_ref`, `criteria: []`.
+
 У required Git-артефакта вы read-only/file_only без commit/dev, но проверяете required
 content/final_git delivery, не ставите not_applicable из-за своей роли. Content pass
 разрешает лишь Git-гейт с заранее deferred Git-final IDs; final требует всех IDs=pass,
@@ -191,7 +208,10 @@ merge-коммитов принятых веток до `start_oid`, diff `start
 записанных решений конфликтов, неизменность целевой ветки. Отдельной content-фазы нет.
 Если brief велит самому перевести свой чистый worktree на tip (клиент не дал исходную точку),
 до ready выполните только `git checkout --detach <tip>` и сообщите `git rev-parse HEAD`;
-worktree не чистый или HEAD ≠ tip — blocked. Других Git-мутаций у verifier нет.
+worktree не чистый или HEAD ≠ tip — blocked. Если tip придёт в grant (предзапуск до
+интеграции), в ready сообщите чистый worktree, после grant первым шагом сделайте тот же
+checkout и запишите HEAD в detail и receipt; несовпадение — blocked до начала проверки.
+Других Git-мутаций у verifier нет.
 
 ## Примеры
 
