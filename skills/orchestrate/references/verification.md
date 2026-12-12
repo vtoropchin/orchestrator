@@ -182,7 +182,7 @@ F/model проверяет решения parent по [параллельной 
 слиянием tip интеграции в ветку задачи; final verifier: first-parent цепь, второй родитель =
 `branch_tip_oid`, diff = manifest + решения; уборка `worktree remove`/`branch -d` и отказ Git
 на грязном worktree без `--force`; ff цели до tip интеграции → удалены все worktree и
-`orch/<run>/*` (при HEAD не на цели — `update-ref -d` по проверенному OID), отклонённая
+`orch/<run>/*` (`branch -d` отказал только из-за HEAD/upstream, ветка не выписана ни в одном worktree — `update-ref -d` по проверенному OID; выписанная остаётся в таблице), отклонённая
 невлитая ветка остаётся в таблице.
 
 ## Три условия малого контекста parent

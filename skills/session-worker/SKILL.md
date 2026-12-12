@@ -194,6 +194,7 @@ parent применяет свою frozen карту. Unverified не pass; из
 проектного `dev`, без тестов и критериев: ревью на баги — роль `regression-reviewer` (фаза 5а,
 на большом diff — частями по `runtime.md` `dev`), архитектура — фаза 5б. Находки с severity, файлом и фактами — в
 назначенный detail; receipt с `findings_blocking` и `findings_ref`, `criteria: []`.
+Блокирующие находки — Important ревью на баги, blocker архитектуры и major без записанного компромисса; Nit, Pre-existing и minor — неблокирующие.
 
 У required Git-артефакта вы read-only/file_only без commit/dev, но проверяете required
 content/final_git delivery, не ставите not_applicable из-за своей роли. Content pass

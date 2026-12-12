@@ -12,7 +12,9 @@
 #   --skip-glob  путь из раздела REVIEW.md «Не ревьюить»; ** и * совпадают с любыми символами
 #
 # Вывод: строка-заголовок, затем по строке на файл, поля через табуляцию:
-#   <статус git: A M D R T U ?>  <путь>  <logic | skip:<причина>>
+#   <статус git: A M D R T U ?>  <путь от корня репозитория>  <logic | skip:<причина>>
+# Не удалось проверить, что правка только пробельная, — файл считается logic: лучше
+# прочитать лишний файл, чем пропустить изменённую логику.
 # Diff считается от merge-base base и head, как его увидит вливающий.
 # Скрипт только читает репозиторий.
 set -eu
@@ -56,6 +58,8 @@ git rev-parse --is-inside-work-tree >/dev/null 2>&1 || {
   echo "not a git repository: $(pwd) (pass -C <repo>)" >&2
   exit 1
 }
+# пути git diff идут от корня, pathspec — от текущего каталога: работать из корня
+cd "$(git rev-parse --show-toplevel)"
 git rev-parse --verify --quiet "$base^{commit}" >/dev/null || {
   echo "base not found: $base" >&2
   exit 1
@@ -78,9 +82,9 @@ file_diff() {
   fd_path=$1
   shift
   if [ -n "$head" ]; then
-    git diff --no-ext-diff "$@" "$mb" "$head" -- "$fd_path"
+    git diff --no-ext-diff "$@" "$mb" "$head" -- ":(literal)$fd_path"
   else
-    git diff --no-ext-diff "$@" "$mb" -- "$fd_path"
+    git diff --no-ext-diff "$@" "$mb" -- ":(literal)$fd_path"
   fi
 }
 
@@ -118,6 +122,7 @@ classify() {
     *.lock|package-lock.json|npm-shrinkwrap.json|pnpm-lock.yaml|go.sum|packages.lock.json|gradle.lockfile)
       echo "skip:lockfile"; return ;;
   esac
+  numstat=""
   if [ "$status" != "D" ] && [ "$status" != "?" ]; then
     # git numstat даёт "-" для бинарных файлов
     numstat=$(file_diff "$path" --numstat 2>/dev/null | head -n 1)
@@ -139,8 +144,16 @@ classify() {
           echo "skip:locale"; return ;;
       esac ;;
   esac
-  if [ "$status" = "M" ] || [ "$status" = "R" ]; then
-    if file_diff "$path" --quiet -w --ignore-blank-lines >/dev/null 2>&1; then
+  # Пустой numstat — путь не нашёлся (кавычки в имени и т. п.): не доказано, что правка
+  # пробельная. В языках со значимым отступом сравнивать без -w: сдвиг строки — логика.
+  if { [ "$status" = "M" ] || [ "$status" = "R" ]; } && [ -n "$numstat" ]; then
+    case $name in
+      *.py|*.pyi|*.pyx|*.yml|*.yaml|Makefile|GNUmakefile|makefile|*.mk|*.haml|*.pug|*.jade|*.slim|*.sass|*.styl|*.coffee|*.nim|*.hs|*.fs|*.fsx)
+        ws_opts="--ignore-space-at-eol" ;;
+      *)
+        ws_opts="-w" ;;
+    esac
+    if file_diff "$path" --quiet "$ws_opts" --ignore-blank-lines >/dev/null 2>&1; then
       echo "skip:whitespace"; return
     fi
   fi
@@ -150,10 +163,10 @@ classify() {
 tab=$(printf '\t')
 list=$(
   if [ -n "$head" ]; then
-    git diff --no-ext-diff --name-status -M "$mb" "$head"
+    git -c core.quotePath=false diff --no-ext-diff --name-status -M "$mb" "$head"
   else
-    git diff --no-ext-diff --name-status -M "$mb"
-    git ls-files --others --exclude-standard | sed "s/^/?$tab/"
+    git -c core.quotePath=false diff --no-ext-diff --name-status -M "$mb"
+    git -c core.quotePath=false ls-files --others --exclude-standard | sed "s/^/?$tab/"
   fi
 )
 
@@ -175,6 +188,10 @@ for line in $list; do
   else
     path=$2
   fi
+  # git берёт в кавычки имена с " и \ даже при core.quotePath=false: снять их
+  case $path in
+    \"*\") path=$(printf '%s' "$path" | sed -e 's/^"//' -e 's/"$//' -e 's/\\"/"/g' -e 's/\\\\/\\/g') ;;
+  esac
   class=$(classify "$status" "$path")
   total=$((total + 1))
   [ "$class" = "logic" ] && logic=$((logic + 1))

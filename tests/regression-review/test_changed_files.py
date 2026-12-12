@@ -79,6 +79,12 @@ class ClassesTest(unittest.TestCase):
         git(self.repo, "config", "commit.gpgsign", "false")
         write(self.repo, "src/a.py", "def f(x):\n    return x + 1\n")
         write(self.repo, "src/ws.py", "def g(x):\n    return x\n")
+        write(self.repo, "src/ws.js", "function g(x) {\n  return x;\n}\n")
+        write(self.repo, "src/indent.py", "def s(xs):\n    t = 0\n    for x in xs:\n        t += x\n        return t\n")
+        write(self.repo, "conf/app.yaml", "a:\n  b: 1\n  c: 2\n")
+        write(self.repo, "src/Отчёт.py", "R = 1\n")
+        write(self.repo, 'src/with "q".py', "Q = 1\n")
+        write(self.repo, "src/[x].py", "B = 1\n")
         write(self.repo, "src/old_name.py", "VALUE = 1\nOTHER = 2\nMORE = 3\n")
         write(self.repo, "src/gone.py", "def h():\n    return 0\n")
         write(self.repo, "src/with space.py", "A = 1\n")
@@ -91,7 +97,13 @@ class ClassesTest(unittest.TestCase):
         git(self.repo, "commit", "-q", "-m", "base")
         git(self.repo, "switch", "-q", "-c", "feature")
         write(self.repo, "src/a.py", "def f(x):\n    return x + 2\n")
-        write(self.repo, "src/ws.py", "def g(x):\n\n    return  x\n")
+        write(self.repo, "src/ws.py", "def g(x):\n    return x   \n\n")
+        write(self.repo, "src/ws.js", "function g(x) {\n\n    return  x;\n}\n")
+        write(self.repo, "src/indent.py", "def s(xs):\n    t = 0\n    for x in xs:\n        t += x\n    return t\n")
+        write(self.repo, "conf/app.yaml", "a:\n  b: 1\nc: 2\n")
+        write(self.repo, "src/Отчёт.py", "R = 2\n")
+        write(self.repo, 'src/with "q".py', "Q = 2\n")
+        write(self.repo, "src/[x].py", "B = 2\n")
         git(self.repo, "mv", "src/old_name.py", "src/new_name.py")
         git(self.repo, "rm", "-q", "src/gone.py")
         write(self.repo, "src/with space.py", "A = 2\n")
@@ -112,6 +124,14 @@ class ClassesTest(unittest.TestCase):
         rows = parse(result.stdout)
         self.assertEqual(rows["src/a.py"], ("M", "logic"))
         self.assertEqual(rows["src/ws.py"], ("M", "skip:whitespace"))
+        self.assertEqual(rows["src/ws.js"], ("M", "skip:whitespace"))
+        # отступ в Python и YAML меняет смысл: это логика, а не пробелы
+        self.assertEqual(rows["src/indent.py"], ("M", "logic"))
+        self.assertEqual(rows["conf/app.yaml"], ("M", "logic"))
+        # имена, которые git берёт в кавычки или pathspec читает как шаблон
+        self.assertEqual(rows["src/Отчёт.py"], ("M", "logic"))
+        self.assertEqual(rows['src/with "q".py'], ("M", "logic"))
+        self.assertEqual(rows["src/[x].py"], ("M", "logic"))
         self.assertEqual(rows["src/new_name.py"], ("R", "logic"))
         self.assertEqual(rows["src/gone.py"], ("D", "logic"))
         self.assertEqual(rows["src/with space.py"], ("M", "logic"))
@@ -120,7 +140,7 @@ class ClassesTest(unittest.TestCase):
         self.assertEqual(rows["locales/en.json"][1], "skip:locale")
         self.assertEqual(rows["vendor/lib.py"][1], "skip:review-md")
         self.assertEqual(rows["yarn.lock"][1], "skip:lockfile")
-        self.assertIn("logic 4", result.stdout.splitlines()[0])
+        self.assertIn("logic 9", result.stdout.splitlines()[0])
 
     def test_working_tree_mode_includes_uncommitted_and_untracked(self):
         write(self.repo, "src/a.py", "def f(x):\n    return x + 3\n")
@@ -134,6 +154,17 @@ class ClassesTest(unittest.TestCase):
         run(self.repo, "main", "feature")
         after = subprocess.run(["git", "-C", self.repo, "status", "--porcelain"], capture_output=True, text=True).stdout
         self.assertEqual(before, after)
+
+    def test_from_subdirectory_paths_are_from_root(self):
+        # Запуск из подкаталога или -C <подкаталог> не должен терять логику.
+        expected = run(self.repo, "main", "feature").stdout
+        sub = os.path.join(self.repo, "src")
+        self.assertEqual(run(sub, "main", "feature").stdout, expected)
+        self.assertEqual(run(self.outside_dir(), "-C", sub, "main", "feature").stdout, expected)
+        write(self.repo, "src/fresh.py", "NEW = 1\n")
+        rows = parse(run(sub, "main").stdout)
+        self.assertEqual(rows["src/fresh.py"], ("?", "logic"))
+        self.assertEqual(rows["src/indent.py"], ("M", "logic"))
 
     def test_bad_arguments(self):
         self.assertEqual(run(self.repo).returncode, 2)

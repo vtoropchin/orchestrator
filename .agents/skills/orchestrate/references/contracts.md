@@ -803,6 +803,7 @@ verifier. Phase map уже frozen и связана criteria_version, в receipt
 Для content git_receipt=null; для not_applicable — {applicability: not_applicable, reason: ...}.
 Для batch_review git_receipt=null, `criteria: []` (критерии проверяет final verifier),
 `verdict: pass` только при `findings_blocking: 0`; сверка criterion IDs к нему не применяется.
+Блокирующие находки — Important ревью на баги, blocker архитектуры и major без записанного компромисса; Nit, Pre-existing и minor — неблокирующие.
 
 ## Независимый audit и acceptance
 

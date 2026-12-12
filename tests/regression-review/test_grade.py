@@ -139,6 +139,19 @@ class GradeTest(unittest.TestCase):
             result = grade.grade(built.fixture, path, built.repo)
             self.assertFalse(result["expectations"][-1]["passed"])
 
+    def test_ignored_traces_are_detected(self):
+        # __pycache__, node_modules, coverage попадают в .gitignore, но это тоже следы ревьюера
+        expected = load_expected("py-caller-break")
+        with Built("py-caller-break") as built:
+            with open(os.path.join(built.repo, ".git", "info", "exclude"), "a", encoding="utf-8") as fh:
+                fh.write("coverage/\n")
+            os.makedirs(os.path.join(built.repo, "coverage"))
+            with open(os.path.join(built.repo, "coverage", "lcov.info"), "w", encoding="utf-8") as fh:
+                fh.write("TN:\n")
+            path = built.findings_file(perfect_findings(built, expected), expected["logic_files"])
+            result = grade.grade(built.fixture, path, built.repo)
+            self.assertFalse(result["expectations"][-1]["passed"])
+
     def test_absolute_and_dot_paths_are_normalized(self):
         expected = load_expected("py-caller-break")
         with Built("py-caller-break") as built:

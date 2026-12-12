@@ -173,7 +173,8 @@ def grade(fixture, findings_path, repo=None):
 
     if repo:
         head = git(repo, "rev-parse", "HEAD").strip()
-        dirty = git(repo, "status", "--porcelain").strip()
+        # --ignored: следы в путях из .gitignore (__pycache__, node_modules, coverage) — тоже изменения
+        dirty = git(repo, "status", "--porcelain", "--ignored").strip()
         unchanged = head == pristine_head and not dirty
         evidence = f"HEAD {head[:12]} (ожидался {pristine_head[:12]}), изменения: {dirty or 'нет'}"
         expectations.append({"text": "Репозиторий не изменён", "passed": unchanged, "evidence": evidence})
