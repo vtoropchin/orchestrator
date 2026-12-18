@@ -235,7 +235,8 @@ brief, не fork всей беседы: параметр наследовани�
 [выбора модели](references/model-selection.md#границы-выбора). Выдача работы
 разрешена, только когда в control назначения есть блок `model` (профиль, `model_id`, уровень
 усилия со значением клиента, `selection`, причина), значение `runtime.mapping.spawn_context`
-(запуск без истории parent) и блок `jev` — с ответом `calibrate` либо с
+(запуск без истории parent), непустой `detail_refs` с уже созданными записями (шаг 3; не
+«child создаст сам») и блок `jev` — с ответом `calibrate` либо с
 `skipped` и одним из кодов: `mode_off`, `scout`, `nothing_to_choose` (и `selection`, и
 `effort_selection` не `chosen`). Другие причины пропуска не принимаются. При
 `effort_selection: chosen` уровень передаётся в запуск явно: умолчание клиента — не выбор
@@ -255,7 +256,8 @@ brief, не fork всей беседы: параметр наследовани�
 получает. Нет чтения модели у клиента — отметьте `observed: unavailable` и сверяйте по ready.
 
 Child до grant читает только brief/инструкции. Получите `ready`, проверьте фактический
-источник, v3, цель, границы, criterion IDs и `git_policy_ack`. Ready с `context: inherited`
+источник, v3, цель, границы, criterion IDs, `detail_refs` и `git_policy_ack`; ready с
+`detail_refs: missing` — создайте записи и пришлите их ID до grant. Ready с `context: inherited`
 у verifier — grant не выдавайте, запустите нового verifier без истории; у остальных ролей —
 отметьте отклонение в итоге и исправьте параметр запуска для новых child. Это верно и без
 названного признака: независимость verifier важнее цены замены. В итоге отметьте, есть ли

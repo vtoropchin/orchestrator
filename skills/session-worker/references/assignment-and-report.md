@@ -206,7 +206,9 @@ Memo не даёт серверных ACL/CAS/lease/compact-read/immutable га�
 отдельные detail/receipt placeholders и назначает точные IDs, версии, единственного writer
 и разрешённые update-операции. До bind writer обозначен назначением, до grant связан с actor.
 Перед каждым update child делает get и сверяет scope/назначение; не создаёт свои записи,
-не меняет root/control, пользовательские решения или чужие details. Содержательные требования
+не меняет root/control, пользовательские решения или чужие details. Brief без detail ID для
+результата (или с «создай запись сам») — не повод создавать запись: `detail_refs: missing`
+в ready, работа после grant с назначенным ID. Содержательные требования
 dev выполняются в назначенных details, предложения по control идут parent с ref.
 Нет memo у child — только путь независимого verifier ниже, без настройки MCP.
 
