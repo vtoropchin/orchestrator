@@ -112,6 +112,7 @@ jev:
 ```
 
 - `role`: `scout` | `planner` | `dev-lead` | `worker` | `integrator` | `verifier`.
+  Reviewer пакетной проверки (`batch_review`) калибруется как `verifier`.
 - `top_policy`: `table` (по умолчанию) или `escalation_only` из правил проекта
   ([выбор модели](model-selection.md), «Правила проекта»). При `escalation_only` ответ даёт
   `profile: coding` вместо `top` с правилом `top_by_escalation_only`; `table_profile` —

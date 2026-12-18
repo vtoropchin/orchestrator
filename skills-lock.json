@@ -44,7 +44,7 @@
     "orchestrate": {
       "source": "./skills",
       "sourceType": "local",
-      "computedHash": "477f0f66e3ebf0df3164e2dc7cc80fe44fd369ec10d785def18f4858d9713490"
+      "computedHash": "1a7762f1cc907922b736b1bb5c5e5ae338387b00f9d4831844c76de35bc11b78"
     },
     "orchestrate-retro": {
       "source": "./skills",
@@ -59,7 +59,7 @@
     "session-worker": {
       "source": "./skills",
       "sourceType": "local",
-      "computedHash": "5c9698ce979eb96c685b60ef77f6bf7b71021bda724b05f3e2674ee0671c9f24"
+      "computedHash": "66779aad4ab7c0d7446b59a305206fbda135ee1db940e13a4e60efff29d991c7"
     },
     "skill-creator": {
       "source": "anthropics/skills",
